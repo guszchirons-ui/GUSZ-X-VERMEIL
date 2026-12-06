@@ -1,0 +1,42 @@
+name: Build GUSZ Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/build-android-apk.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract project ZIP
+        run: |
+          mkdir source
+          unzip -o GUSZ-X-VERMEIL-ANDROID-BUILD-READY-v2.1.1.zip -d source
+          find source -type f
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Android
+        uses: android-actions/setup-android@v3
+
+      - name: Build APK
+        run: |
+          cd source/android-dashboard
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: GUSZ-VERMEIL-Android-APK
+          path: source/android-dashboard/app/build/outputs/apk/debug/app-debug.apk
